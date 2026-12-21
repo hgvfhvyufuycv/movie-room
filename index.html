@@ -413,7 +413,6 @@
             const acc = Number(pos.coords.accuracy);
             if (!bestPos || (Number.isFinite(acc) && acc < Number(bestPos.coords.accuracy))) {
               bestPos = pos;
-              modalStatus.textContent = `در حال بهبود دقت... (±${Math.round(acc)} متر)`;
             }
             if (Number.isFinite(acc) && acc <= TARGET_ACCURACY_METERS) {
               finish(bestPos, false);
@@ -442,7 +441,7 @@
       }
 
       confirmIranBtn.disabled = true;
-      modalStatus.textContent = "در حال دریافت موقعیت دقیق...";
+      modalStatus.textContent = "در حال پیدا کردن لابی";
 
       try {
         const pos = await collectBestPosition();
