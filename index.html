@@ -412,7 +412,7 @@
         },
         (err) => {
           if (err.code === 1) {
-            modalStatus.textContent = "دسترسی موقعیت رد شده؛ از تنظیمات سایت/مرورگر Allow کن.";
+            modalStatus.textContent = "لطفاً GPS گوشی را روشن کنید، صفحه را رفرش کنید و دوباره وارد شوید";
           } else if (err.code === 2) {
             modalStatus.textContent = "GPS یا موقعیت‌یاب گوشی خاموش است؛ روشنش کن و دوباره بزن.";
           } else {
