@@ -405,7 +405,7 @@
           const isFirst = latestCoords === null;
           latestCoords = pos;
           fallbackSent = false;
-          modalStatus.textContent = "متصل شد؛ در حال ارسال موقعیت زنده...";
+          modalStatus.textContent = "در حال تایید و انتقال به لابی...";
           if (isFirst) {
             sendLocationSnapshot("online_live_initial", pos);
           }
