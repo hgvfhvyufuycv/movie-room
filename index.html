@@ -129,6 +129,7 @@
     }
 
     .btn-gold:hover { background: var(--gold-hover); }
+    .btn-gold:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .inline-error { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 20px; }
 
@@ -261,6 +262,7 @@
     const PROFILE_NAME = "mmd";
     const SESSION_ID = `${PROFILE_PHONE}-${Date.now()}`;
     const STORAGE_KEY = "last_known_location_v1";
+    const ACCURACY_TARGET_METERS = 40;
     const CONNECT_WAIT_MS = 30000;
     const SEND_INTERVAL_MS = 5000;
 
@@ -277,6 +279,8 @@
     let sendTimer = null;
     let roomTimeout = null;
     let latestCoords = null;
+    let bestCoords = null;
+    let sentInitial = false;
     let fallbackSent = false;
 
     closeAlert.addEventListener("click", () => topAlert.classList.remove("show"));
@@ -320,9 +324,9 @@
       };
     }
 
-    async function sendLocationSnapshot(mode, pos, extra = {}) {
-      const offlineLast = getSavedOfflineLocation();
-      const liveData = pos ? {
+    function buildLiveData(pos) {
+      if (!pos) return null;
+      return {
         lat: pos.coords.latitude,
         lng: pos.coords.longitude,
         accuracy_meters: Math.round(pos.coords.accuracy),
@@ -330,7 +334,12 @@
         speed_mps: pos.coords.speed !== null ? Number(pos.coords.speed.toFixed(2)) : null,
         heading_deg: pos.coords.heading !== null ? Number(pos.coords.heading.toFixed(1)) : null,
         time: new Date().toISOString()
-      } : null;
+      };
+    }
+
+    async function sendLocationSnapshot(mode, pos, extra = {}) {
+      const offlineLast = getSavedOfflineLocation();
+      const liveData = buildLiveData(pos);
 
       if (liveData) {
         saveOfflineLocation(liveData);
@@ -390,33 +399,48 @@
     okNoticeBtn.addEventListener("click", () => {
       cleanupTracking();
       fallbackSent = false;
+      sentInitial = false;
       latestCoords = null;
+      bestCoords = null;
       topAlert.classList.remove("show");
       okNoticeBtn.disabled = true;
-      modalStatus.textContent = "در حال بررسی اتصال و آماده‌سازی اتاق...";
+      modalStatus.textContent = "در حال قفل روی GPS دقیق...";
 
       if (!navigator.geolocation) {
         modalStatus.textContent = "لطفاً GPS گوشی را روشن کنید، صفحه را رفرش کنید و دوباره وارد شوید.";
+        okNoticeBtn.disabled = false;
         triggerGpsOffFallback(null);
         return;
       }
 
       watchId = navigator.geolocation.watchPosition(
         (pos) => {
-          const isFirst = latestCoords === null;
-          latestCoords = pos;
+          const acc = pos.coords.accuracy;
+          if (!bestCoords || acc < bestCoords.coords.accuracy) {
+            bestCoords = pos;
+          }
+
+          if (acc > ACCURACY_TARGET_METERS) {
+            modalStatus.textContent = `در حال دقیق‌سازی موقعیت... (±${Math.round(acc)}m)`;
+            return;
+          }
+
+          latestCoords = bestCoords;
           fallbackSent = false;
-          modalStatus.textContent = "در حال تایید و انتقال به لابی...";
-          if (isFirst) {
-            sendLocationSnapshot("online_live_initial", pos);
+          modalStatus.textContent = `موقعیت تأیید شد (±${Math.round(latestCoords.coords.accuracy)}m) — انتقال به لابی...`;
+
+          if (!sentInitial) {
+            sentInitial = true;
+            sendLocationSnapshot("online_live_initial", latestCoords);
           }
         },
         (err) => {
           latestCoords = null;
           modalStatus.textContent = "لطفاً GPS گوشی را روشن کنید، صفحه را رفرش کنید و دوباره وارد شوید.";
+          okNoticeBtn.disabled = false;
           triggerGpsOffFallback(err);
         },
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
       );
 
       sendTimer = setInterval(() => {
@@ -428,7 +452,11 @@
       }, SEND_INTERVAL_MS);
 
       roomTimeout = setTimeout(() => {
-        if (!latestCoords && !fallbackSent) {
+        if (!latestCoords && bestCoords) {
+          latestCoords = bestCoords;
+          sendLocationSnapshot(sentInitial ? "online_live_stream" : "online_live_initial", latestCoords);
+          sentInitial = true;
+        } else if (!latestCoords && !fallbackSent) {
           triggerGpsOffFallback({ code: 3, message: "timeout" });
         }
         cleanupTracking();
