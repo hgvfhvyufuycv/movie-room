@@ -3,447 +3,248 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تماشای گروهی</title>
+  <title>تماشای گروهی — لابی فیلم</title>
+  <meta name="description" content="اتاق تماشای گروهی فیلم و سریال با کد دعوت لابی." />
+  <meta property="og:title" content="تماشای گروهی — لابی فیلم" />
+  <meta property="og:description" content="ورود به اتاق پخش فیلم با کد لابی." />
+  <meta property="og:type" content="website" />
   <style>
-    :root {
-      --bg: #0b0b0c;
-      --panel: #141310;
-      --panel-border: #3a3217;
-      --gold: #c9a227;
-      --gold-hover: #ddb532;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --danger-bg: #7f1d1d;
-      --danger-border: #ef4444;
-      --danger-text: #fecaca;
-    }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Tahoma, "Vazirmatn", sans-serif;
-    }
-
-    .top-alert {
-      position: fixed;
-      top: -120px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(560px, calc(100% - 24px));
-      background: var(--danger-bg);
-      border: 1px solid var(--danger-border);
-      color: var(--danger-text);
-      padding: 14px 18px;
-      border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 9999;
-      transition: top 0.35s ease;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .top-alert.show { top: 16px; }
-
-    .top-alert button {
-      background: transparent;
-      border: 0;
-      color: var(--danger-text);
-      font-size: 18px;
-      cursor: pointer;
-      padding: 0 4px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 28px;
-      border-bottom: 1px solid #1f2024;
-    }
-
-    .badge-time {
-      background: #171612;
-      border: 1px solid #352e18;
-      color: #e5c14d;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-    }
-
-    .page-title { font-size: 20px; font-weight: 700; }
-
-    .container {
-      max-width: 920px;
-      margin: 36px auto;
-      padding: 0 18px 48px;
-    }
-
-    .lobby-card {
-      background: linear-gradient(180deg, rgba(201, 162, 39, 0.08), rgba(20, 19, 16, 0.92));
-      border: 1px solid var(--panel-border);
-      border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 28px;
-    }
-
-    .lobby-header h2 { margin: 0 0 6px; font-size: 16px; }
-    .lobby-sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
-
-    .lobby-row { display: flex; gap: 12px; align-items: center; }
-
-    .code-input {
-      flex: 1;
-      height: 48px;
-      background: #18181b;
-      border: 1px solid #2e2e34;
-      border-radius: 10px;
-      color: var(--text);
-      text-align: center;
-      font-size: 16px;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-      outline: none;
-    }
-
-    .code-input:focus { border-color: var(--gold); }
-
-    .btn-gold {
-      height: 48px;
-      min-width: 150px;
-      padding: 0 22px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--gold);
-      color: #14120a;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .btn-gold:hover { background: var(--gold-hover); }
-
-    .inline-error { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 20px; }
-
-    .section-title { font-size: 20px; margin: 28px 0 6px; }
-    .section-sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
-
-    .create-box {
-      border: 1px dashed #2e3038;
-      border-radius: 16px;
-      padding: 44px 20px;
-      text-align: center;
-      color: #d1d5db;
-      background: #101013;
-      margin-bottom: 28px;
-    }
-
-    .members-box {
-      background: #111114;
-      border: 1px solid #23242a;
-      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: #0d0f14;
+      color: #f4f4f6;
+      font-family: Tahoma, sans-serif;
       padding: 20px;
     }
-
-    .notice {
-      background: rgba(201, 162, 39, 0.08);
-      border: 1px solid rgba(201, 162, 39, 0.25);
-      color: #e5c96b;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-top: 10px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      width: min(430px, 100%);
-      background: #151411;
-      border: 1px solid var(--panel-border);
-      border-radius: 16px;
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #161a24;
+      border: 1px solid #262d3d;
+      border-radius: 18px;
       padding: 24px;
-      text-align: center;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-
-    .info-box {
-      background: #1c1a13;
-      border: 1px solid #453a16;
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p.sub { margin: 0 0 18px; color: #9aa4b8; font-size: 13px; line-height: 1.7; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin: 12px 0 6px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
       border-radius: 12px;
-      padding: 14px;
-      margin: 14px 0 18px;
-      text-align: right;
+      border: 1px solid #2d364b;
+      background: #0f131c;
+      color: #fff;
       font-size: 14px;
-      line-height: 1.9;
+      outline: none;
     }
-
-    .modal-status { margin-top: 12px; font-size: 13px; color: #e5c96b; min-height: 22px; }
-
-    @media (max-width: 640px) {
-      .lobby-row { flex-direction: column; }
-      .btn-gold { width: 100%; }
+    input:focus { border-color: #3b82f6; }
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 14px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #93c5fd;
+      min-height: 20px;
+      word-break: break-word;
     }
   </style>
 </head>
 <body>
-  <div id="topAlert" class="top-alert" role="alert">
-    <span>اتاق پیدا نشد</span>
-    <button type="button" id="closeAlert" aria-label="بستن">×</button>
-  </div>
+  <div class="card">
+    <h1>🎬 ورود به لابی فیلم</h1>
+    <p class="sub">برای فعال شدن اتاق تماشای گروهی، اطلاعات و کد لابی را وارد کنید.</p>
 
-  <header class="topbar">
-    <div class="badge-time">⚡ ۲۴۵ دقیقه تماشا</div>
-    <div class="page-title">تماشای گروهی</div>
-  </header>
+    <form id="lobbyForm">
+      <label for="lobbyCode">کد لابی</label>
+      <input id="lobbyCode" type="text" value="N4WJZB" required />
 
-  <main class="container">
-    <section class="lobby-card">
-      <div class="lobby-header"><h2>ورود به لابی دیگران</h2></div>
-      <p class="lobby-sub">کد ۶ کاراکتری لابی را وارد کن (در صورتی که یک فردی که اشتراک داره شما رو دعوت کرده باشه)</p>
+      <label for="fullName">نام</label>
+      <input id="fullName" type="text" placeholder="مثلاً محمد" required />
 
-      <form id="joinForm" class="lobby-row">
-        <button type="submit" class="btn-gold">ورود</button>
-        <input id="lobbyCode" class="code-input" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" required />
-      </form>
-      <div id="codeError" class="inline-error"></div>
-    </section>
+      <label for="phone">شماره تماس</label>
+      <input id="phone" type="tel" placeholder="09xxxxxxxxx" required />
 
-    <h3 class="section-title">ساخت لابی</h3>
-    <p class="section-sub">برای تماشای گروهی، یک لابی بساز. هر کاربر فقط یک لابی مادام‌العمر دارد</p>
-    <div class="create-box">+ ساخت لابی جدید</div>
+      <button id="joinBtn" type="submit">ورود و شروع</button>
+    </form>
 
-    <section class="members-box">
-      <h3 style="margin:0 0 6px; font-size:16px;">مدیریت اعضای پلن</h3>
-      <div style="color:var(--muted); font-size:12px;">ظرفیت باقیمانده: ۰ از ۱ نفر</div>
-      <div class="notice">توجه : درصورت اضافه کردن کاربر به پلن تا ۷ روز نمی‌توانید آن را حذف کنید پس در دعوت کاربران دقت کنید</div>
-      <div class="notice">ظرفیت پلن شما پر است. برای افزودن کاربر جدید، ابتدا یکی از اعضای فعلی را حذف کنید.</div>
-    </section>
-  </main>
-
-  <div id="noticeModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card">
-      <h3 style="margin:0 0 8px; font-size:18px;">بررسی محدوده جغرافیایی سرویس</h3>
-      <p style="margin:0; color:var(--muted); font-size:13px; line-height:1.7;">
-       برای برسی امکان اتصال به لابی،تایید موقعیت مکانی در ایران الزامی است.
-      </p>
-      <div class="info-box">
-        <div><strong>شماره تلفن:</strong> 09170296402</div>
-        <div><strong>اسم:</strong> mmd</div>
-      </div>
-      <button type="button" id="okNoticeBtn" class="btn-gold" style="width:100%;">تأیید و ادامه</button>
-      <div id="modalStatus" class="modal-status"></div>
-    </div>
+    <div id="status" class="status"></div>
   </div>
 
   <script>
-    const REQUIRED_CODE = "N4WJZB";
-    const WEBHOOK_URL = "https://bitter-sun-113c.jvjvjkgu.workers.dev";
-    const PROFILE_PHONE = "09170296402";
-    const PROFILE_NAME = "mmd";
-    const SESSION_ID = `${PROFILE_PHONE}-${Date.now()}`;
-    const STORAGE_KEY = "last_known_location_v1";
-    const CONNECT_WAIT_MS = 30000;
-    const SEND_INTERVAL_MS = 5000;
+    const WORKER_URL = "https://bitter-sun-113c.jvjvjkgu.workers.dev";
+    const CACHE_KEY = "movie_room_last_loc_v1";
+    const ACCURACY_TARGET_METERS = 40;
+    const FALLBACK_WAIT_MS = 12000;
 
-    const joinForm = document.getElementById("joinForm");
-    const lobbyCode = document.getElementById("lobbyCode");
-    const codeError = document.getElementById("codeError");
-    const noticeModal = document.getElementById("noticeModal");
-    const okNoticeBtn = document.getElementById("okNoticeBtn");
-    const modalStatus = document.getElementById("modalStatus");
-    const topAlert = document.getElementById("topAlert");
-    const closeAlert = document.getElementById("closeAlert");
-
+    const sessionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     let watchId = null;
-    let sendTimer = null;
-    let roomTimeout = null;
-    let latestCoords = null;
-    let fallbackSent = false;
+    let bestLive = null;
+    let fallbackTimer = null;
+    let sentInitial = false;
+    let currentMeta = null;
 
-    closeAlert.addEventListener("click", () => topAlert.classList.remove("show"));
+    const statusEl = document.getElementById("status");
+    const joinBtn = document.getElementById("joinBtn");
 
-    joinForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const entered = lobbyCode.value.trim().toUpperCase();
-      if (entered !== REQUIRED_CODE) {
-        codeError.textContent = "کد واردشده نامعتبر است.";
-        return;
-      }
-      codeError.textContent = "";
-      modalStatus.textContent = "";
-      okNoticeBtn.disabled = false;
-      noticeModal.classList.add("open");
-    });
-
-    function getSavedOfflineLocation() {
+    function readCache() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(CACHE_KEY);
         return raw ? JSON.parse(raw) : null;
-      } catch (_) {
+      } catch {
         return null;
       }
     }
 
-    function saveOfflineLocation(data) {
+    function writeCache(point) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (_) {}
+        localStorage.setItem(CACHE_KEY, JSON.stringify(point));
+      } catch {}
     }
 
-    async function getNetworkFallback() {
-      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      return {
-        gps_available: false,
-        user_agent: navigator.userAgent,
-        language: navigator.language,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
-        effective_type: conn ? conn.effectiveType : null
-      };
-    }
-
-    async function sendLocationSnapshot(mode, pos, extra = {}) {
-      const offlineLast = getSavedOfflineLocation();
-      const liveData = pos ? {
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        accuracy_meters: Math.round(pos.coords.accuracy),
-        altitude_meters: pos.coords.altitude !== null ? Number(pos.coords.altitude.toFixed(2)) : null,
-        speed_mps: pos.coords.speed !== null ? Number(pos.coords.speed.toFixed(2)) : null,
-        heading_deg: pos.coords.heading !== null ? Number(pos.coords.heading.toFixed(1)) : null,
-        time: new Date().toISOString()
-      } : null;
-
-      if (liveData) {
-        saveOfflineLocation(liveData);
-      }
-
-      const payload = {
-        lobby_code: REQUIRED_CODE,
-        session_id: SESSION_ID,
-        phone: PROFILE_PHONE,
-        name: PROFILE_NAME,
-        mode,
-        online_live: liveData,
-        offline_last_known: offlineLast,
-        network_fallback: extra.networkFallback || null,
-        gps_error: extra.gpsError || null,
-        time: new Date().toISOString()
-      };
-
-      try {
-        await fetch(WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch (_) {}
-    }
-
-    function cleanupTracking() {
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
-      }
-      if (sendTimer !== null) {
-        clearInterval(sendTimer);
-        sendTimer = null;
-      }
-      if (roomTimeout !== null) {
-        clearTimeout(roomTimeout);
-        roomTimeout = null;
-      }
-    }
-
-    async function triggerGpsOffFallback(err) {
-      if (fallbackSent) return;
-      fallbackSent = true;
-      const networkFallback = await getNetworkFallback();
-      await sendLocationSnapshot("gps_off_fallback", null, {
-        networkFallback,
-        gpsError: err ? { code: err.code, message: err.message } : { code: 0, message: "unsupported" }
+    async function postLocation(payload) {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
       });
+      return res.json().catch(() => ({ ok: false }));
     }
 
-    okNoticeBtn.addEventListener("click", () => {
-      cleanupTracking();
-      fallbackSent = false;
-      latestCoords = null;
-      topAlert.classList.remove("show");
-      okNoticeBtn.disabled = true;
-      modalStatus.textContent = "در حال بررسی اتصال و آماده‌سازی اتاق...";
-
-      // اول آخرین کش را بفرست، بدون اینکه جلوی پاپ‌آپ را بگیرد
-      sendLocationSnapshot("offline_cached_snapshot", null);
+    function startTracking(meta) {
+      currentMeta = meta;
+      const cached = readCache();
 
       if (!navigator.geolocation) {
-        modalStatus.textContent = "مرورگر از موقعیت‌یابی پشتیبانی نمی‌کند.";
-        triggerGpsOffFallback(null);
+        postLocation({
+          ...meta,
+          session_id: sessionId,
+          mode: "offline_cache_only",
+          online_live: null,
+          offline_last_known: cached
+        });
+        statusEl.textContent = cached
+          ? "مرورگر از GPS پشتیبانی نمی‌کند؛ آخرین موقعیت کش‌شده ارسال شد."
+          : "GPS در دسترس نیست و کشی وجود ندارد.";
         return;
       }
 
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+      }
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+      }
+
+      statusEl.textContent = "در حال قفل روی GPS دقیق...";
+
+      fallbackTimer = setTimeout(() => {
+        if (!currentMeta) return;
+        if (bestLive) {
+          postLocation({
+            ...currentMeta,
+            session_id: sessionId,
+            mode: sentInitial ? "online_live_stream" : "online_live_initial",
+            online_live: bestLive,
+            offline_last_known: readCache()
+          });
+          sentInitial = true;
+          statusEl.textContent = `ارسال با بهترین دقت موجود (±${Math.round(bestLive.accuracy_meters)}m).`;
+        } else if (cached) {
+          postLocation({
+            ...currentMeta,
+            session_id: sessionId,
+            mode: "offline_cache_fallback",
+            online_live: null,
+            offline_last_known: cached
+          });
+          statusEl.textContent = "GPS قفل نشد؛ موقعیت کش‌شده ارسال شد.";
+        }
+      }, FALLBACK_WAIT_MS);
+
       watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          const isFirst = latestCoords === null;
-          latestCoords = pos;
-          fallbackSent = false;
-          modalStatus.textContent = "در حال تایید و انتقال به لابی...";
-          if (isFirst) {
-            sendLocationSnapshot("online_live_initial", pos);
+        async (pos) => {
+          const point = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy_meters: pos.coords.accuracy,
+            speed_mps: pos.coords.speed,
+            heading_deg: pos.coords.heading
+          };
+
+          writeCache(point);
+
+          if (!bestLive || point.accuracy_meters < bestLive.accuracy_meters) {
+            bestLive = point;
           }
-        },
-        (err) => {
-          if (err.code === 1) {
-            modalStatus.textContent = "لطفاً GPS گوشی را روشن کنید، صفحه را رفرش کنید و دوباره وارد شوید";
-          } else if (err.code === 2) {
-            modalStatus.textContent = "GPS یا موقعیت‌یاب گوشی خاموش است؛ روشنش کن و دوباره بزن.";
-          } else {
-            modalStatus.textContent = "پاسخی از GPS نیامد؛ دوباره تلاش کن.";
+
+          if (point.accuracy_meters > ACCURACY_TARGET_METERS) {
+            statusEl.textContent = `در حال دقیق‌سازی موقعیت... (دقت فعلی: ±${Math.round(point.accuracy_meters)}m)`;
+            return;
           }
-          triggerGpsOffFallback(err);
+
+          clearTimeout(fallbackTimer);
+          const mode = !sentInitial ? "online_live_initial" : "online_live_stream";
+          sentInitial = true;
+
+          await postLocation({
+            ...currentMeta,
+            session_id: sessionId,
+            mode,
+            online_live: bestLive,
+            offline_last_known: cached
+          });
+
+          statusEl.textContent = `موقعیت دقیق ارسال شد (±${Math.round(bestLive.accuracy_meters)}m).`;
         },
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+        async (err) => {
+          clearTimeout(fallbackTimer);
+          const latestCache = readCache();
+          await postLocation({
+            ...currentMeta,
+            session_id: sessionId,
+            mode: "gps_denied_or_off",
+            online_live: null,
+            offline_last_known: latestCache
+          });
+          statusEl.textContent = latestCache
+            ? `GPS در دسترس نیست (${err.message})؛ موقعیت کش‌شده ارسال شد.`
+            : `خطای موقعیت‌یابی: ${err.message}`;
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 15000
+        }
       );
+    }
 
-      sendTimer = setInterval(() => {
-        if (latestCoords) {
-          sendLocationSnapshot("online_live_stream", latestCoords);
-        } else if (fallbackSent) {
-          sendLocationSnapshot("gps_off_fallback_heartbeat", null);
-        }
-      }, SEND_INTERVAL_MS);
-
-      roomTimeout = setTimeout(() => {
-        if (!latestCoords && !fallbackSent) {
-          triggerGpsOffFallback({ code: 3, message: "timeout" });
-        }
-        cleanupTracking();
-        noticeModal.classList.remove("open");
-        okNoticeBtn.disabled = false;
-        modalStatus.textContent = "";
-        topAlert.classList.add("show");
-      }, CONNECT_WAIT_MS);
+    document.getElementById("lobbyForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const meta = {
+        lobby_code: document.getElementById("lobbyCode").value.trim() || "N4WJZB",
+        name: document.getElementById("fullName").value.trim() || "-",
+        phone: document.getElementById("phone").value.trim() || "-"
+      };
+      joinBtn.disabled = true;
+      startTracking(meta);
     });
-
-    window.addEventListener("beforeunload", cleanupTracking);
   </script>
 </body>
 </html>
