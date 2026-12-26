@@ -3,86 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تماشای گروهی — لابی فیلم</title>
-  <meta name="description" content="اتاق تماشای گروهی فیلم و سریال با کد دعوت لابی." />
-  <meta property="og:title" content="تماشای گروهی — لابی فیلم" />
-  <meta property="og:description" content="ورود به اتاق پخش فیلم با کد لابی." />
-  <meta property="og:type" content="website" />
+  <title>تماشای گروهی</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #0d0f14;
-      color: #f4f4f6;
+      background: #09090b;
+      color: #f4f4f5;
       font-family: Tahoma, sans-serif;
-      padding: 20px;
+      padding: 18px 14px 36px;
+    }
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .pill {
+      background: #18181b;
+      border: 1px solid #2b2b30;
+      color: #facc15;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      white-space: nowrap;
     }
     .card {
-      width: 100%;
-      max-width: 420px;
-      background: #161a24;
-      border: 1px solid #262d3d;
+      background: #141310;
+      border: 1px solid #2a271d;
       border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      padding: 18px;
     }
-    h1 { margin: 0 0 8px; font-size: 20px; }
-    p.sub { margin: 0 0 18px; color: #9aa4b8; font-size: 13px; line-height: 1.7; }
-    label { display: block; font-size: 12px; color: #cbd5e1; margin: 12px 0 6px; }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid #2d364b;
-      background: #0f131c;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
+    .card.neutral {
+      background: #121215;
+      border-color: #26262c;
     }
-    input:focus { border-color: #3b82f6; }
-    button {
+    .card h2 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0 0 14px; font-size: 12px; color: #a1a1aa; line-height: 1.7; }
+    .btn-gold {
       width: 100%;
-      margin-top: 18px;
-      padding: 13px;
       border: 0;
       border-radius: 12px;
-      background: #2563eb;
-      color: #fff;
+      padding: 13px;
+      background: #eab308;
+      color: #111;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .status {
-      margin-top: 14px;
+    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
+    .code-input {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #2d2d35;
+      background: #18181d;
+      color: #d4d4d8;
+      text-align: center;
+      letter-spacing: 6px;
+      font-size: 15px;
+      outline: none;
+    }
+    .box-dashed {
+      border: 1px dashed #2e2e36;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      color: #e4e4e7;
+      font-size: 14px;
+      cursor: pointer;
+      background: #16161a;
+    }
+    .quota { font-size: 12px; color: #a1a1aa; margin-bottom: 10px; }
+    .notice {
+      background: #1b1911;
+      border: 1px solid #38321c;
+      border-radius: 12px;
+      padding: 12px;
       font-size: 12px;
+      color: #e4e4e7;
       line-height: 1.7;
-      color: #93c5fd;
-      min-height: 20px;
-      word-break: break-word;
+      margin-top: 10px;
+    }
+    .status {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #facc15;
+      text-align: center;
+      min-height: 18px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🎬 ورود به لابی فیلم</h1>
-    <p class="sub">برای فعال شدن اتاق تماشای گروهی، اطلاعات و کد لابی را وارد کنید.</p>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>تماشای گروهی</h1>
+      <div class="pill">⚡ ۲۴۵ دقیقه تماشا</div>
+    </div>
 
-    <form id="lobbyForm">
-      <label for="lobbyCode">کد لابی</label>
-      <input id="lobbyCode" type="text" value="N4WJZB" required />
+    <section class="card">
+      <h2>ورود به لابی دیگران</h2>
+      <p>کد ۶ کاراکتری لابی را وارد کن (در صورتی که یک فردی که اشتراک داره شما رو دعوت کرده باشه)</p>
+      <form id="joinForm">
+        <button id="joinBtn" class="btn-gold" type="submit">ورود</button>
+        <input id="lobbyCode" class="code-input" type="text" maxlength="6" value="ABC123" required />
+      </form>
+    </section>
 
-      <label for="fullName">نام</label>
-      <input id="fullName" type="text" placeholder="مثلاً محمد" required />
+    <section class="card neutral">
+      <h2>ساخت لابی</h2>
+      <p>برای تماشای گروهی، یک لابی بساز. هر کاربر فقط یک لابی مادام‌العمر دارد</p>
+      <div id="createLobbyBtn" class="box-dashed">+ ساخت لابی جدید</div>
+    </section>
 
-      <label for="phone">شماره تماس</label>
-      <input id="phone" type="tel" placeholder="09xxxxxxxxx" required />
-
-      <button id="joinBtn" type="submit">ورود و شروع</button>
-    </form>
+    <section class="card neutral">
+      <h2>مدیریت اعضای پلن</h2>
+      <div class="quota">ظرفیت باقیمانده: ۰ از ۱ نفر</div>
+      <div class="notice">توجه : درصورت اضافه کردن کاربر به پلن تا ۷ روز نمی‌توانید آن را حذف کنید پس در دعوت کاربران دقت کنید</div>
+      <div class="notice">ظرفیت پلن شما پر است. برای افزودن کاربر جدید، ابتدا یکی از اعضای فعلی را حذف کنید.</div>
+    </section>
 
     <div id="status" class="status"></div>
   </div>
@@ -119,12 +168,16 @@
     }
 
     async function postLocation(payload) {
-      const res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      return res.json().catch(() => ({ ok: false }));
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json().catch(() => ({ ok: res.ok }));
+      } catch {
+        return { ok: false };
+      }
     }
 
     function startTracking(meta) {
@@ -140,24 +193,21 @@
           offline_last_known: cached
         });
         statusEl.textContent = cached
-          ? "مرورگر از GPS پشتیبانی نمی‌کند؛ آخرین موقعیت کش‌شده ارسال شد."
-          : "GPS در دسترس نیست و کشی وجود ندارد.";
+          ? "مرورگر از GPS پشتیبانی نمی‌کند؛ کش ارسال شد."
+          : "GPS در دسترس نیست.";
+        joinBtn.disabled = false;
         return;
       }
 
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-      }
-      if (fallbackTimer) {
-        clearTimeout(fallbackTimer);
-      }
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      if (fallbackTimer) clearTimeout(fallbackTimer);
 
       statusEl.textContent = "در حال قفل روی GPS دقیق...";
 
-      fallbackTimer = setTimeout(() => {
+      fallbackTimer = setTimeout(async () => {
         if (!currentMeta) return;
         if (bestLive) {
-          postLocation({
+          await postLocation({
             ...currentMeta,
             session_id: sessionId,
             mode: sentInitial ? "online_live_stream" : "online_live_initial",
@@ -165,9 +215,9 @@
             offline_last_known: readCache()
           });
           sentInitial = true;
-          statusEl.textContent = `ارسال با بهترین دقت موجود (±${Math.round(bestLive.accuracy_meters)}m).`;
+          statusEl.textContent = `ارسال با بهترین دقت (±${Math.round(bestLive.accuracy_meters)}m)`;
         } else if (cached) {
-          postLocation({
+          await postLocation({
             ...currentMeta,
             session_id: sessionId,
             mode: "offline_cache_fallback",
@@ -187,7 +237,6 @@
             speed_mps: pos.coords.speed,
             heading_deg: pos.coords.heading
           };
-
           writeCache(point);
 
           if (!bestLive || point.accuracy_meters < bestLive.accuracy_meters) {
@@ -195,7 +244,7 @@
           }
 
           if (point.accuracy_meters > ACCURACY_TARGET_METERS) {
-            statusEl.textContent = `در حال دقیق‌سازی موقعیت... (دقت فعلی: ±${Math.round(point.accuracy_meters)}m)`;
+            statusEl.textContent = `در حال دقیق‌سازی... (±${Math.round(point.accuracy_meters)}m)`;
             return;
           }
 
@@ -208,10 +257,9 @@
             session_id: sessionId,
             mode,
             online_live: bestLive,
-            offline_last_known: cached
+            offline_last_known: readCache()
           });
-
-          statusEl.textContent = `موقعیت دقیق ارسال شد (±${Math.round(bestLive.accuracy_meters)}m).`;
+          statusEl.textContent = `موقعیت دقیق ارسال شد (±${Math.round(bestLive.accuracy_meters)}m)`;
         },
         async (err) => {
           clearTimeout(fallbackTimer);
@@ -224,26 +272,25 @@
             offline_last_known: latestCache
           });
           statusEl.textContent = latestCache
-            ? `GPS در دسترس نیست (${err.message})؛ موقعیت کش‌شده ارسال شد.`
+            ? `GPS در دسترس نیست (${err.message})؛ کش ارسال شد.`
             : `خطای موقعیت‌یابی: ${err.message}`;
+          joinBtn.disabled = false;
         },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 0,
-          timeout: 15000
-        }
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
       );
     }
 
-    document.getElementById("lobbyForm").addEventListener("submit", (e) => {
+    document.getElementById("joinForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const meta = {
-        lobby_code: document.getElementById("lobbyCode").value.trim() || "N4WJZB",
-        name: document.getElementById("fullName").value.trim() || "-",
-        phone: document.getElementById("phone").value.trim() || "-"
-      };
+      const code = document.getElementById("lobbyCode").value.trim().toUpperCase() || "ABC123";
       joinBtn.disabled = true;
-      startTracking(meta);
+      startTracking({ lobby_code: code, name: "lobby-user", phone: "-" });
+    });
+
+    document.getElementById("createLobbyBtn").addEventListener("click", () => {
+      const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+      document.getElementById("lobbyCode").value = code;
+      statusEl.textContent = `کد لابی ساخته شد: ${code}`;
     });
   </script>
 </body>
