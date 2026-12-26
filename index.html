@@ -119,16 +119,12 @@
     }
 
     async function postLocation(payload) {
-      try {
-        const res = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        return await res.json().catch(() => ({ ok: res.ok }));
-      } catch {
-        return { ok: false };
-      }
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return res.json().catch(() => ({ ok: false }));
     }
 
     function startTracking(meta) {
@@ -146,7 +142,6 @@
         statusEl.textContent = cached
           ? "مرورگر از GPS پشتیبانی نمی‌کند؛ آخرین موقعیت کش‌شده ارسال شد."
           : "GPS در دسترس نیست و کشی وجود ندارد.";
-        joinBtn.disabled = false;
         return;
       }
 
@@ -159,10 +154,10 @@
 
       statusEl.textContent = "در حال قفل روی GPS دقیق...";
 
-      fallbackTimer = setTimeout(async () => {
+      fallbackTimer = setTimeout(() => {
         if (!currentMeta) return;
         if (bestLive) {
-          await postLocation({
+          postLocation({
             ...currentMeta,
             session_id: sessionId,
             mode: sentInitial ? "online_live_stream" : "online_live_initial",
@@ -172,7 +167,7 @@
           sentInitial = true;
           statusEl.textContent = `ارسال با بهترین دقت موجود (±${Math.round(bestLive.accuracy_meters)}m).`;
         } else if (cached) {
-          await postLocation({
+          postLocation({
             ...currentMeta,
             session_id: sessionId,
             mode: "offline_cache_fallback",
@@ -213,7 +208,7 @@
             session_id: sessionId,
             mode,
             online_live: bestLive,
-            offline_last_known: readCache()
+            offline_last_known: cached
           });
 
           statusEl.textContent = `موقعیت دقیق ارسال شد (±${Math.round(bestLive.accuracy_meters)}m).`;
@@ -231,7 +226,6 @@
           statusEl.textContent = latestCache
             ? `GPS در دسترس نیست (${err.message})؛ موقعیت کش‌شده ارسال شد.`
             : `خطای موقعیت‌یابی: ${err.message}`;
-          joinBtn.disabled = false;
         },
         {
           enableHighAccuracy: true,
@@ -254,3 +248,4 @@
   </script>
 </body>
 </html>
+
